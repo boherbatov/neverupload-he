@@ -61,7 +61,12 @@
     pairs=Object.keys(d).map(function(k){return [k,d[k]]})
       .filter(function(p){return p[0].length>=2})
       .sort(function(a,b){return b[0].length-a[0].length});
-    if(document.readyState==='complete') start();
-    else window.addEventListener('load',start);
+    function kickoff(){
+      start();
+      // React may re-render some nodes after hydration; re-translate on a few delayed passes
+      [400,1000,2000,4000,8000,15000].forEach(function(ms){ setTimeout(function(){ run(document.body); },ms); });
+    }
+    if(document.readyState==='complete') kickoff();
+    else window.addEventListener('load',kickoff);
   });
 })();
